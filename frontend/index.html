@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimizador de Riego - Sistema de Planificación</title>
+    <link rel="stylesheet" href="estilos.css?v=1.3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-drop" style="font-size: 28px; color: white;"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Optimizador de Riego</h1>
+                        <span class="subtitle">Sistema de Planificación Agrícola</span>
+                    </div>
+                </div>
+                <div class="header-badge" style="display: flex; align-items: center;">
+                    <span id="userNameDisplay" style="margin-right: 15px; color: rgba(255,255,255,0.9); font-weight: 500;"></span>
+                    <button class="btn btn-outline" id="btnLogout" style="border-color: rgba(255,255,255,0.3); color: white; padding: 6px 12px; font-size: 13px;">
+                        <i class="ph ph-sign-out" style="font-size: 16px;"></i> Salir
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <!-- Panel de Control Izquierdo -->
+            <aside class="sidebar">
+                <!-- Sección de Datos -->
+                <div class="sidebar-section">
+                    <h2 class="section-title">
+                        <i class="ph-fill ph-map-trifold" style="font-size: 20px;"></i>
+                        Datos de la Finca
+                    </h2>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="btnLimpiar">
+                            <i class="ph ph-trash" style="font-size: 18px;"></i>
+                            Limpiar
+                        </button>
+                        <button class="btn btn-accent" id="btnCargarEjemplo">
+                            <i class="ph ph-folder-open" style="font-size: 18px;"></i>
+                            Ejemplos
+                        </button>
+                        <button class="btn btn-outline" id="btnAgregarTablon">
+                            <i class="ph ph-plus-circle" style="font-size: 18px;"></i>
+                            Nuevo
+                        </button>
+                    </div>
+
+
+
+                    <!-- Upload Area -->
+                    <div class="upload-area" id="uploadArea">
+                        <input type="file" id="inputArchivo" accept=".txt" hidden>
+                        <div class="upload-content" onclick="document.getElementById('inputArchivo').click()">
+                            <i class="ph ph-upload-simple"
+                                style="font-size: 32px; color: var(--text-muted); margin-bottom: 4px;"></i>
+                            <span>Subir archivo .txt</span>
+                            <small>o arrastra y suelta</small>
+                        </div>
+                    </div>
+
+                    <div class="format-hint">
+                        <span class="hint-label">Formato:</span>
+                        <code>n\nts,tr,p,ro\n...</code>
+                    </div>
+                </div>
+
+                <!-- Sección de Algoritmo -->
+                <div class="sidebar-section">
+                    <h2 class="section-title">
+                        <i class="ph-fill ph-cpu" style="font-size: 20px;"></i>
+                        Algoritmo
+                    </h2>
+
+                    <div class="algorithm-options">
+                        <label class="algorithm-option">
+                            <input type="radio" name="algoritmo" value="V" checked>
+                            <div class="option-card">
+                                <div class="option-header">
+                                    <span class="option-name">Voraz</span>
+                                    <span class="option-badge fast">Rápido</span>
+                                </div>
+                                <span class="option-desc">Heurística óptima para datos grandes</span>
+                            </div>
+                        </label>
+
+                        <label class="algorithm-option">
+                            <input type="radio" name="algoritmo" value="FB">
+                            <div class="option-card">
+                                <div class="option-header">
+                                    <span class="option-name">Fuerza Bruta</span>
+                                    <span class="option-badge slow">Pequeño</span>
+                                </div>
+                                <span class="option-desc">Exhaustivo - solo hasta 10 tablones</span>
+                            </div>
+                        </label>
+
+                        <label class="algorithm-option">
+                            <input type="radio" name="algoritmo" value="PD">
+                            <div class="option-card">
+                                <div class="option-header">
+                                    <span class="option-name">Dinámica</span>
+                                    <span class="option-badge medium">Medio</span>
+                                </div>
+                                <span class="option-desc">Memoización - hasta 20 tablones</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <button class="btn btn-primary btn-execute" id="btnEjecutar">
+                        <i class="ph-bold ph-play" style="font-size: 20px;"></i>
+                        Optimizar Riego
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Panel Principal -->
+            <div class="main-content">
+                <!-- Tabla de Tablones -->
+                <section class="data-panel">
+                    <div class="panel-header">
+                        <h2>Tablones de la Finca</h2>
+                        <span class="table-count" id="tableCount">0 tablones</span>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table" id="tablaTablones">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>TS <small>(días)</small></th>
+                                    <th>TR <small>(días)</small></th>
+                                    <th>P <small>(1-4)</small></th>
+                                    <th>RO <small>(día)</small></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cuerpoTabla">
+                            </tbody>
+                        </table>
+
+                        <div class="empty-state" id="emptyState">
+                            <i class="ph ph-leaf" style="font-size: 64px; margin-bottom: 16px; opacity: 0.5;"></i>
+                            <p>No hay tablones agregados</p>
+                            <span>Agrega tablones manualmente o sube un archivo</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Resultados -->
+                <section class="results-panel" id="seccionResultados">
+                    <div class="panel-header">
+                        <h2>Resultados de Optimización</h2>
+                        <button class="btn-icon" id="btnDescargar" title="Descargar Solución (.txt)">
+                            <i class="ph-bold ph-download-simple" style="font-size: 20px;"></i>
+                        </button>
+                    </div>
+
+                    <!-- Métricas -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon cost">
+                                <i class="ph-fill ph-currency-dollar" style="font-size: 24px;"></i>
+                            </div>
+                            <div class="metric-content">
+                                <span class="metric-label">Costo Total</span>
+                                <span class="metric-value" id="valorCosto">-</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-icon algorithm">
+                                <i class="ph-fill ph-code" style="font-size: 24px;"></i>
+                            </div>
+                            <div class="metric-content">
+                                <span class="metric-label">Algoritmo</span>
+                                <span class="metric-value" id="valorAlgoritmo">-</span>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-icon time">
+                                <i class="ph-fill ph-timer" style="font-size: 24px;"></i>
+                            </div>
+                            <div class="metric-content">
+                                <span class="metric-label">Tiempo</span>
+                                <span class="metric-value" id="valorTiempo">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secuencia de Riego -->
+                    <div class="sequence-section">
+                        <h3>Secuencia Óptima de Riego</h3>
+                        <div class="sequence-flow" id="secuenciaRiego">
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Análisis -->
+                    <div class="analysis-section">
+                        <h3>Detalle de Tiempos</h3>
+                        <div class="table-container">
+                            <table class="data-table analysis-table">
+                                <thead>
+                                    <tr>
+                                        <th>Orden</th>
+                                        <th>Tablón</th>
+                                        <th>Inicio</th>
+                                        <th>Fin</th>
+                                        <th>Costo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cuerpoAnalisis">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <span>Optimizando...</span>
+            </div>
+        </div>
+
+        <!-- Modal Ejemplos -->
+        <div class="modal-overlay" id="modalEjemplo" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Seleccionar Ejemplo</h3>
+                    <button class="btn-close" id="btnCerrarModal">&times;</button>
+                </div>
+                <div class="modal-body" id="listadoEjemplos">
+                    <!-- Los ejemplos se cargarán aquí dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Comparacion -->
+        <div class="modal-overlay" id="modalComparacion" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Resultado vs Salida Esperada</h3>
+                    <button class="btn-close" id="btnCerrarComparacion">&times;</button>
+                </div>
+                <div class="modal-body" id="cuerpoComparacion">
+                    <!-- Comparación se llenará dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Toast -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+
+    <script src="js/utils.js?v=2.0"></script>
+    <script src="js/ui.js?v=2.0"></script>
+    <script src="js/api.js?v=2.0"></script>
+    <script src="app.js?v=2.0"></script>
+</body>
+
+</html>
